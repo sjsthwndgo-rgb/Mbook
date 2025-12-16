@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>책 읽을 때 듣는 음악</title>
+    <!-- 
+        CSS 스타일: 
+        외부 파일 없이 <style> 태그 내부에 포함되어 GitHub 업로드 및 즉시 실행에 용이합니다.
+        폰트는 사용자 경험을 위해 Google Fonts CDN을 사용합니다.
+    -->
+    <style>
+        /* 기본 스타일 및 폰트 설정 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        :root {
+            --color-primary: #3B82F6; /* 생동감 있는 하늘색/파랑 (메인 제목, 강조) */
+            --color-secondary: #BFDBFE; /* 아주 밝은 하늘색 (배경/경계선) */
+            --color-background: #F0F8FF; /* 옅은 하늘색 배경 (AliceBlue) */
+            --color-text: #1F2937; /* 다크 블루 계열 텍스트 */
+            --color-light-text: #6B7280;
+            --color-accent: #06B6D4; /* 청록색/밝은 하늘색 (버튼/강조) */
+            --radius-default: 12px;
+            --shadow-default: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--color-background);
+            color: var(--color-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* 모바일에서 상단에 위치하도록 변경 */
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        /* 메인 컨테이너 */
+        .container {
+            width: 100%;
+            max-width: 450px; /* 모바일/태블릿 최적화 */
+            padding: 30px 20px;
+            background: white;
+            border-radius: var(--radius-default);
+            box-shadow: var(--shadow-default);
+            transition: all 0.3s ease;
+        }
+
+        /* 헤더 */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--color-light-text);
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        /* 입력 필드 */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-weight: 400;
+            color: var(--color-primary);
+        }
+
+        #bookTitle {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--color-secondary);
+            border-radius: var(--radius-default);
+            font-size: 1rem;
+            color: var(--color-text);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            outline: none;
+        }
+
+        #bookTitle:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.3); /* 새 악센트 색상에 맞춤 */
+        }
+
+        /* 버튼 */
+        .recommend-button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-default);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        .recommend-button:hover {
+            background-color: #0891b2; /* Darker shade of accent */
+        }
+
+        .recommend-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* ==================== Modal (팝업) 스타일 ==================== */
+
+        .modal-overlay {
+            display: none; /* JS로 제어 */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-default);
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: slide-up 0.3s ease-out;
+            text-align: left;
+        }
+
+        @keyframes slide-up {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        .book-title-display {
+            font-style: italic;
+            color: var(--color-accent);
+            font-weight: 700;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .mood-description {
+            font-size: 0.95rem;
+            color: var(--color-light-text);
+            margin-top: 10px;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 5px;
+            right: 0px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--color-light-text);
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .close-button:hover {
+            color: var(--color-primary);
+        }
+
+        /* 추천 목록 */
+        .track-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .track-item {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        
+        .track-item:last-child {
+            border-bottom: none;
+        }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 8px;
+        }
+
+        .track-title {
+            font-weight: 700;
+            color: var(--color-text);
+            font-size: 1.05rem;
+        }
+
+        .track-artist {
+            font-size: 0.9rem;
+            color: var(--color-light-text);
+        }
+
+        .listen-link {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 5px 12px;
+            background-color: var(--color-secondary);
+            color: var(--color-primary);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: background-color 0.2s;
+        }
+
+        .listen-link:hover {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        /* 반응형 디자인 (모바일 우선이므로, 최소 폭 768px 이상에서만 변경) */
+        @media (min-width: 768px) {
+            body {
+                align-items: center; /* 데스크탑에서는 중앙 정렬 */
+            }
+            .container {
+                padding: 40px 30px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎧 책 읽을 때 듣는 음악</h1>
+        <p class="subtitle">읽고 있는 책의 제목을 입력하고 분위기에 맞는 음악을 추천받으세요.</p>
+
+        <div class="input-group">
+            <label for="bookTitle">책 제목 입력</label>
+            <input type="text" id="bookTitle" placeholder="예: 해리포터, 어린 왕자" value="">
+        </div>
+
+        <button class="recommend-button" onclick="handleRecommendation()">
+            음악 추천받기
+        </button>
+    </div>
+
+    <!-- 음악 추천 팝업 (모달) -->
+    <div id="recommendationModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="close-button" onclick="closeModal()">×</button>
+                <h2>이 책에 어울리는 음악</h2>
+                <span id="popupBookTitle" class="book-title-display"></span>
+            </div>
+            
+            <p id="popupMoodDescription" class="mood-description"></p>
+            
+            <h3 style="font-size: 1.2rem; margin-top: 20px; color: var(--color-primary);">추천 트랙 3</h3>
+            <ul id="popupTrackList" class="track-list">
+                <!-- 트랙 리스트가 여기에 동적으로 삽입됩니다. -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        /**
+         * 음악 추천 데이터: 
+         * 키(Key)는 검색 용이를 위해 공백 제거 및 소문자 변환된 상태로 저장되어야 합니다.
+         */
+        const musicData = {
+            // '해리포터'를 키로 등록합니다.
+            "해리포터": {
+                mood: "판타지/오케스트라 분위기에 딱 맞는 웅장하고 신비로운 음악.",
+                tracks: [
+                    { title: "Hedwig's Theme", artist: "John Williams", link: "https://www.youtube.com/results?search_query=John+Williams+Hedwig%27s+Theme" },
+                    { title: "Concerning Hobbits", artist: "Howard Shore", link: "https://www.youtube.com/results?search_query=Howard+Shore+Concerning+Hobbits" },
+                    { title: "Arrival of the Birds", artist: "The Cinematic Orchestra", link: "https://www.youtube.com/results?search_query=The+Cinematic+Orchestra+Arrival+of+the+Birds" }
+                ]
+            },
+            // '노르웨이의숲'을 키로 등록합니다.
+            "노르웨이의숲": {
+                mood: "비 오는 날 창가에서 듣기 좋은 잔잔한 재즈와 어쿠스틱 선율.",
+                tracks: [
+                    { title: "Waltz for Debby", artist: "Bill Evans Trio", link: "https://www.youtube.com/results?search_query=Bill+Evans+Trio+Waltz+for+Debby" },
+                    { title: "Come Away With Me", artist: "Norah Jones", link: "https://www.youtube.com/results?search_query=Norah+Jones+Come+Away+With+Me" },
+                    { title: "La Valse d'Amélie", artist: "Yann Tiersen", link: "https://www.youtube.com/results?search_query=Yann+Tiersen+La+Valse+d%27Am%C3%A9lie" }
+                ]
+            },
+            // '어린왕자'를 키로 등록합니다.
+            "어린왕자": {
+                mood: "밤하늘을 여행하는 듯한 몽환적이고 따뜻한 앰비언트 사운드.",
+                tracks: [
+                    { title: "Weightless", artist: "Marconi Union", link: "https://www.youtube.com/results?search_query=Marconi+Union+Weightless" },
+                    { title: "Nuvole Bianche", artist: "Ludovico Einaudi", link: "https://www.youtube.com/results?search_query=Ludovico+Einaudi+Nuvole+Bianche" },
+                    { title: "Clair de Lune", artist: "Claude Debussy", link: "https://www.youtube.com/results?search_query=Claude+Debussy+Clair+de+Lune" }
+                ]
+            },
+            // 매칭되는 키가 없을 경우 사용될 기본값
+            "default": {
+                mood: "책의 내용에 집중을 도와주는 차분한 배경 음악입니다.",
+                tracks: [
+                    { title: "Lofi Study Beats", artist: "Various Artists", link: "https://www.youtube.com/results?search_query=Lofi+Study+Music" },
+                    { title: "Peaceful Piano", artist: "Spotify Playlist", link: "https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiX" },
+                    { title: "Ambient Forest Sounds", artist: "Nature Sounds", link: "https://www.youtube.com/results?search_query=Ambient+Forest+Sounds" }
+                ]
+            }
+        };
+
+        const modal = document.getElementById('recommendationModal');
+        const popupBookTitle = document.getElementById('popupBookTitle');
+        const popupMoodDescription = document.getElementById('popupMoodDescription');
+        const popupTrackList = document.getElementById('popupTrackList');
+        const inputTitle = document.getElementById('bookTitle');
+
+        /**
+         * 책 제목을 기준으로 음악을 추천하고 팝업을 표시합니다.
+         */
+        function handleRecommendation() {
+            const rawTitle = inputTitle.value.trim();
+            if (!rawTitle) {
+                // 입력 필드가 비어있을 경우 포커스를 주고 종료
+                inputTitle.placeholder = "책 제목을 입력해 주세요!";
+                inputTitle.focus();
+                return;
+            }
+
+            // 검색을 위해 입력값을 정리 (모든 공백 제거 및 소문자 변환)
+            const searchKey = rawTitle.toLowerCase().replace(/\s/g, '');
+            
+            // 데이터 매칭
+            let recommendation = musicData[searchKey] || musicData.default;
+            
+            let moodDescriptionForDisplay = recommendation.mood;
+
+            // 매칭되는 책이 없을 경우(default 사용), 피드백 메시지를 추가
+            if (recommendation === musicData.default && searchKey !== 'default') {
+                moodDescriptionForDisplay = `"${rawTitle}"에 대한 맞춤 추천이 없습니다. 대신, ${recommendation.mood}`;
+            }
+
+            // 팝업 내용 채우기
+            popupBookTitle.textContent = rawTitle; // 입력한 원본 책 제목 표시
+            popupMoodDescription.textContent = moodDescriptionForDisplay;
+            
+            // 트랙 리스트 동적 생성
+            popupTrackList.innerHTML = '';
+            recommendation.tracks.forEach(track => {
+                const listItem = document.createElement('li');
+                listItem.className = 'track-item';
+                
+                listItem.innerHTML = `
+                    <div class="track-info">
+                        <span class="track-title">${track.title}</span>
+                        <span class="track-artist">by ${track.artist}</span>
+                    </div>
+                    <!-- 외부 링크는 새 탭에서 열리도록 target="_blank" 설정 -->
+                    <a href="${track.link}" target="_blank" rel="noopener noreferrer" class="listen-link">
+                        음악 듣기 &rarr;
+                    </a>
+                `;
+                popupTrackList.appendChild(listItem);
+            });
+
+            // 팝업 표시
+            modal.style.display = 'flex';
+        }
+
+        /**
+         * 팝업을 닫습니다.
+         * @param {Event} event - 클릭 이벤트 (선택 사항)
+         */
+        function closeModal(event) {
+            // 이벤트 타겟이 모달 오버레이(배경) 자체이거나 닫기 버튼일 경우에만 닫기
+            if (!event || event.target === modal || event.target.className === 'close-button') {
+                modal.style.display = 'none';
+            }
+        }
+
+    </script>
+</body>
+</html>
